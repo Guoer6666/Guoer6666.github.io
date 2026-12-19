@@ -7,44 +7,38 @@
 <meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5">
 <script>
-/* 版本自清理（防循环版）：注销旧 Service Worker + 清 Cache Storage，然后重载一次。
-   关键约束：CloudStudio CDN 对不带参数的 HTML 会较长时间返回旧版，
-   旧版页面（TARGET=旧值）与新版页面（TARGET=新值）会互相把对方判为"过期"，
-   若按版本号判断就会无限 reload → 闪屏（2026-09-08 事故）。
-   因此改为「按会话限流」：sessionStorage 记录自愈时间，8 小时内最多自愈一次，
-   无论加载到的是新版还是旧版页面都绝不再触发第二次 reload。 */
-(function(){
-  var KEY = '__wb_boot_clean__';
-  var WINDOW_MS = 8 * 60 * 60 * 1000;
+/* ===== 统一重载入口（2026-12-19 收敛）=====
+   过去页面里有 4 套会自动清缓存/重载的机制（顶部自愈、底部自检、SW 接管、版本轮询），
+   互相叠加 + 每次改版触发 → 反复 reload、白屏、反复重新登录。
+   现在全部收敛：所有自动重载统一走 __wbReloadOnce，sessionStorage 保证每会话最多重载一次。 */
+window.__wbReloadOnce = function (reason) {
+  try {
+    if (sessionStorage.getItem('__wb_reload_once__') === '1') return false;
+    sessionStorage.setItem('__wb_reload_once__', '1');
+  } catch (e) {}
+  try { console.log('[wb] reload once:', reason); } catch (e) {}
+  location.reload();
+  return true;
+};
 
-  /* 紧急修复模式：URL 带 _gatefix 时，跳过 8 小时窗口强制清理缓存并重载，
-     解决「旧 index.html 缓存引用已删除的 crypto-gate.js → 脚本 404 → 数据全 404」 */
+/* 应急缓存清理：仅当用户显式带 _gatefix 时才清理（不再 8 小时自动清理——
+   那会让每个新会话都清缓存+重载，是反复折腾用户的主力）。 */
+(function(){
   var forceFix = false;
   try {
     if (new URL(location.href).searchParams.has('_gatefix')) {
-      if (!sessionStorage.getItem('__wb_gatefix_done__')) {
-        sessionStorage.setItem('__wb_gatefix_done__', '1');
-        forceFix = true;
-      }
+      forceFix = true;
     }
   } catch (e) {}
+  if (!forceFix) return;
 
-  if (!forceFix) {
-    try {
-      var last = parseInt(sessionStorage.getItem(KEY) || '0', 10);
-      if (Date.now() - last < WINDOW_MS) return;   /* 窗口内：绝不清理，绝不 reload */
-      sessionStorage.setItem(KEY, String(Date.now()));
-    } catch (e) { return; }                        /* 存储不可用：直接放弃自愈，保证不闪屏 */
-  }
-
-  var cleaned = false;
-  function reload() {
-    if (cleaned) return;
-    cleaned = true;
+  var done = false;
+  function finish() {
+    if (done) return;
+    done = true;
     var u = new URL(location.href);
     u.hash = '';
-    /* 关键：清完缓存后必须移除 _gatefix，否则重载后自检脚本再次看到该参数 →
-       若 crypto-gate 仍因旧缓存 404，会再次跳 _gatefix → 无限 reload = 白板（2026-12-19 事故） */
+    /* 清完必须移除 _gatefix，否则重载后自检又看到该参数 → 循环白板 */
     u.searchParams.delete('_gatefix');
     if (!u.searchParams.has('_fresh')) {
       u.searchParams.set('_fresh', Date.now().toString());
@@ -56,16 +50,16 @@
     todo++;
     navigator.serviceWorker.getRegistrations().then(function(regs){
       return Promise.all(regs.map(function(r){ return r.unregister(); }));
-    }).finally(function(){ if(--todo===0) reload(); });
+    }).finally(function(){ if(--todo===0) finish(); });
   }
   if (window.caches) {
     todo++;
     caches.keys().then(function(keys){
       return Promise.all(keys.map(function(k){ return caches.delete(k); }));
-    }).finally(function(){ if(--todo===0) reload(); });
+    }).finally(function(){ if(--todo===0) finish(); });
   }
-  if (todo === 0) reload();
-  setTimeout(reload, 1000); /* 兜底：1秒后无论如何重载 */
+  if (todo === 0) finish();
+  setTimeout(finish, 1000);
 })();
 </script>
 <meta name="theme-color" content="#ff7fa6">
@@ -79,7 +73,7 @@
 <meta name="apple-mobile-web-app-title" content="过儿的工作台">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" href="assets/icons/icon-192.png">
-<link rel="stylesheet" href="assets/css/style.v147.css?v=guoer-wb-v204">
+<link rel="stylesheet" href="assets/css/style.v147.css?v=guoer-wb-v205">
 <script async src="https://beacon.cdn.qq.com/sdk/4.5.9/beacon_web.min.js"></script>
 <script>
 (function(){
@@ -170,26 +164,26 @@
 
 <div class="toast" id="toast"></div>
 
-<script>window.__APP_VER__="guoer-wb-v204";</script>
+<script>window.__APP_VER__="guoer-wb-v205";</script>
 <script>(function(){try{document.getElementById('verBadge').textContent=window.__APP_VER__||'?';}catch(e){}})();</script>
-  <script src="assets/js/store.js?v=guoer-wb-v204"></script>
-<script src="assets/js/ui.js?v=guoer-wb-v204"></script>
-<script src="assets/js/ai.js?v=guoer-wb-v204"></script>
-<script src="assets/js/seed.js?v=guoer-wb-v204"></script>
-<script src="assets/js/market.v150.js?v=guoer-wb-v204"></script>
-<script src="assets/js/news.js?v=guoer-wb-v204"></script>
-<script src="assets/js/snapshot.js?v=guoer-wb-v204"></script>
-<script src="assets/js/views-market.v150.js?v=guoer-wb-v204"></script>
-<script src="assets/js/views-market2.js?v=guoer-wb-v204"></script>
-<script src="assets/js/views-analysis.v133.js?v=guoer-wb-v204"></script>
-<script src="assets/js/views-m2560.js?v=guoer-wb-v204"></script>
-<script src="assets/js/views-pickscreen.v182.js?v=guoer-wb-v204"></script>
-<script src="assets/js/views-verify.v150.js?v=guoer-wb-v204"></script>
-<script src="assets/js/views-summary.v150.js?v=guoer-wb-v204"></script>
-<script src="assets/js/views-attribution.v1.js?v=guoer-wb-v204"></script>
-<script src="assets/js/views-optimize.js?v=guoer-wb-v204"></script>
+  <script src="assets/js/store.js?v=guoer-wb-v205"></script>
+<script src="assets/js/ui.js?v=guoer-wb-v205"></script>
+<script src="assets/js/ai.js?v=guoer-wb-v205"></script>
+<script src="assets/js/seed.js?v=guoer-wb-v205"></script>
+<script src="assets/js/market.v150.js?v=guoer-wb-v205"></script>
+<script src="assets/js/news.js?v=guoer-wb-v205"></script>
+<script src="assets/js/snapshot.js?v=guoer-wb-v205"></script>
+<script src="assets/js/views-market.v150.js?v=guoer-wb-v205"></script>
+<script src="assets/js/views-market2.js?v=guoer-wb-v205"></script>
+<script src="assets/js/views-analysis.v133.js?v=guoer-wb-v205"></script>
+<script src="assets/js/views-m2560.js?v=guoer-wb-v205"></script>
+<script src="assets/js/views-pickscreen.v182.js?v=guoer-wb-v205"></script>
+<script src="assets/js/views-verify.v150.js?v=guoer-wb-v205"></script>
+<script src="assets/js/views-summary.v150.js?v=guoer-wb-v205"></script>
+<script src="assets/js/views-attribution.v1.js?v=guoer-wb-v205"></script>
+<script src="assets/js/views-optimize.js?v=guoer-wb-v205"></script>
 <!-- 数据加密门：必须在 app.js 之前同步加载，拦截 /api/reports 请求并解密 -->
-<script src="assets/js/crypto-gate.v130.js?v=guoer-wb-v204"></script>
+<script src="assets/js/crypto-gate.v130.js?v=guoer-wb-v205"></script>
 <script>
 /* 自检：若 crypto-gate 未成功加载（旧缓存引用已删除的文件 → 404），
    强制跳到 _gatefix 紧急清理模式，破掉 SW/缓存的旧 index.html。
@@ -209,8 +203,8 @@ if (!window.__wbGateUnlock) {
   }
 }
 </script>
-<script src="assets/js/app.v2.js?v=guoer-wb-v204"></script>
-<!-- PWA Service Worker 统一由 app.js 带版本号注册（sw.js?v=guoer-wb-v204
+<script src="assets/js/app.v3.js?v=guoer-wb-v205"></script>
+<!-- PWA Service Worker 统一由 app.js 带版本号注册（sw.js?v=guoer-wb-v205
      此处不得重复注册：不同 scriptURL 会导致两个注册互相覆盖更新，
      触发 controllerchange → reload 死循环（页面一直闪跳） -->
 </body>
