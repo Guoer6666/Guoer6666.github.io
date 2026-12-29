@@ -1198,8 +1198,8 @@ V.m2560 = {
     h += '</div></div>';
 
     /* ④ 股票池（折叠）——JS 驱动，不依赖原生 <details> */
-    h += '<div class="m26-fold" id="m26poolFold">'
-      + '<div class="m26-fold-h" onclick="this.parentElement.classList.toggle(\'m26-open\')">🎯 扫描股票池（' + pool.length + '）<span class="m26-fold-arrow">▸</span></div>'
+    h += '<div class="' + this._foldCls('m26poolFold') + '" id="m26poolFold">'
+      + '<div class="m26-fold-h" onclick="V.m2560.toggleFold(\'m26poolFold\')">🎯 扫描股票池（' + pool.length + '）<span class="m26-fold-arrow">▸</span></div>'
       + '<div class="m26-fold-b">'
       + '<div class="card"><div class="card-body">'
       + '<div class="m26-pool">' + (pool.length ? pool.map(x => { const c6 = String(x.code).replace(/^(sh|sz|bj)/i, ''); return '<span class="m26-chip">' + UI.esc(x.name || c6) + ' <i>' + c6 + '</i><button class="m26-chip-x" onclick="V.m2560.act(\'remove\',\'' + c6 + '\')" title="移出">×</button></span>'; }).join('') : '<span class="m26-empty">股票池为空</span>')
@@ -1218,6 +1218,17 @@ V.m2560 = {
     h += this._renderDoc(M, S);
 
     return h;
+  },
+
+  /* ---------- 折叠状态持久化（防 App.refresh() 重绘把展开冲掉） ---------- */
+  _foldCls(id) {
+    return 'm26-fold' + (Store.get('m2560_fold_' + id, false) ? ' m26-open' : '');
+  },
+  toggleFold(id) {
+    const k = 'm2560_fold_' + id;
+    const el = document.getElementById(id);
+    const open = el ? el.classList.toggle('m26-open') : !Store.get(k, false);
+    Store.set(k, open);
   },
 
   /* ---------- 精简版渲染：首屏只保留结论、分层与D买点 ---------- */
@@ -1287,8 +1298,8 @@ V.m2560 = {
 
     const cList = full.cands || [], bList = full.bList || [], aList = full.aList || [];
     if (cList.length || bList.length || aList.length) {
-      h += '<div class="m26-fold" id="m26ObsFold" style="margin-bottom:12px">'
-        + '<div class="m26-fold-h" onclick="this.parentElement.classList.toggle(\'m26-open\')">观察候选 · C / B / A（' + cList.length + ' / ' + bList.length + ' / ' + aList.length + '）<span class="m26-fold-arrow">▸</span></div>'
+      h += '<div class="' + this._foldCls('m26ObsFold') + '" id="m26ObsFold" style="margin-bottom:12px">'
+        + '<div class="m26-fold-h" onclick="V.m2560.toggleFold(\'m26ObsFold\')">观察候选 · C / B / A（' + cList.length + ' / ' + bList.length + ' / ' + aList.length + '）<span class="m26-fold-arrow">▸</span></div>'
         + '<div class="m26-fold-b">'
         + this._renderCompactObsTable('C · 止跌观望', cList, '贴近MA25，次日等放量确认')
         + this._renderCompactObsTable('B · 等待回踩', bList, '回踩缩量，等待企稳')
@@ -1296,8 +1307,8 @@ V.m2560 = {
         + '</div></div>';
     }
 
-    h += '<div class="m26-fold" id="m26InfoFold">'
-      + '<div class="m26-fold-h" onclick="this.parentElement.classList.toggle(\'m26-open\')">规则、口径与设置<span class="m26-fold-arrow">▸</span></div>'
+    h += '<div class="' + this._foldCls('m26InfoFold') + '" id="m26InfoFold">'
+      + '<div class="m26-fold-h" onclick="V.m2560.toggleFold(\'m26InfoFold\')">规则、口径与设置<span class="m26-fold-arrow">▸</span></div>'
       + '<div class="m26-fold-b">'
       + this._renderCompactRules()
       + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:12px 0">'
@@ -1445,8 +1456,8 @@ V.m2560 = {
     const liveState = reg && reg.state;
     const B0 = M2560.BASE;
     const lp = (k, d) => (reg && reg.params && reg.params[k] != null ? reg.params[k] : d);
-    let h = '<div class="m26-fold" id="m26docFold" style="margin-top:12px">'
-      + '<div class="m26-fold-h" onclick="this.parentElement.classList.toggle(\'m26-open\')" style="font-size:14px;font-weight:600">📐 2560战法 v2.1 · 五层机制拆解<span class="sub" style="font-weight:400;margin-left:8px">趋势回踩+缩量止跌+放量确认</span><span class="m26-fold-arrow">▸</span></div>'
+    let h = '<div class="' + this._foldCls('m26docFold') + '" id="m26docFold" style="margin-top:12px">'
+      + '<div class="m26-fold-h" onclick="V.m2560.toggleFold(\'m26docFold\')" style="font-size:14px;font-weight:600">📐 2560战法 v2.1 · 五层机制拆解<span class="sub" style="font-weight:400;margin-left:8px">趋势回踩+缩量止跌+放量确认</span><span class="m26-fold-arrow">▸</span></div>'
       + '<div class="m26-fold-b">'
       + '<div style="margin-top:10px">'
       + '<div class="m26-legend">'
