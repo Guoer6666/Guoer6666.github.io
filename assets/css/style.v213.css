@@ -1533,6 +1533,10 @@ a.flash:hover .fgo{opacity:1}
 /* 父容器 .page-scroll 默认 overflow-x:hidden 会掐死子表格横滑；用 :has() 精准放开 */
 .page-scroll:has(.m26-tbl-wrap){overflow-x:auto}
 .m26-tbl{width:100%;border-collapse:collapse;font-size:12.5px;min-width:980px}
+.m26-tbl-compact{min-width:0;table-layout:auto}
+.m26-tbl-compact th,.m26-tbl-compact td{padding:8px 6px;white-space:nowrap}
+.m26-tbl-compact th:first-child,.m26-tbl-compact td:first-child{padding-left:2px}
+.m26-tbl-compact .m26-cell-sub{max-width:190px;line-height:1.55}
 .m26-tbl th{text-align:left;padding:8px 10px;font-size:11.5px;color:var(--ink-3);font-weight:650;border-bottom:1px solid var(--line);white-space:nowrap}
 .m26-tbl td{padding:9px 10px;border-bottom:1px solid var(--line-2);vertical-align:top;white-space:nowrap}
 .m26-tbl tr.m26-row-d td{background:#fff7f9}
