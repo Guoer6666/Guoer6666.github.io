@@ -3,32 +3,32 @@
    - 同源静态资源（HTML/CSS/JS/图标）：网络优先，失败回退缓存（保证永远拿到最新版本，离线也能打开）
    - 跨域请求（腾讯行情/东方财富/代理等实时数据接口）：完全放行，不缓存（保证行情永远实时）
    - 版本升级时自动清理旧缓存并立即接管页面 */
-const CACHE = 'guoer-wb-v233';
+const CACHE = 'guoer-wb-v234';
 const SHELL = [
   './',
   './index.html',
-  './manifest.webmanifest?v=guoer-wb-v233',
-  './assets/css/style.v213.css?v=guoer-wb-v233',
-  './assets/js/store.js?v=guoer-wb-v233',
-  './assets/js/ui.js?v=guoer-wb-v233',
-  './assets/js/seed.js?v=guoer-wb-v233',
-  './assets/js/market.v152.js?v=guoer-wb-v233',
-  './assets/js/news.v151.js?v=guoer-wb-v233',
-  './assets/js/snapshot.js?v=guoer-wb-v233',
-  './assets/js/ai.js?v=guoer-wb-v233',
-  './assets/js/views-market.v152.js?v=guoer-wb-v233',
-  './assets/js/views-market2.js?v=guoer-wb-v233',
-  './assets/js/views-analysis.v133.js?v=guoer-wb-v233',
-  './assets/js/views-m2560.v11.js?v=guoer-wb-v233',
-  './assets/js/views-pickscreen.v182.js?v=guoer-wb-v233',
-  './assets/js/views-summary.v155.js?v=guoer-wb-v233',
-  './assets/js/views-attribution.v6.js?v=guoer-wb-v233',
-  './assets/js/views-verify.v156.js?v=guoer-wb-v233',
-  './assets/js/crypto-gate.v130.js?v=guoer-wb-v233',
-  './assets/js/views-optimize.js?v=guoer-wb-v233',
-  './assets/js/app.v5.js?v=guoer-wb-v233',
-  './assets/icons/icon-192.png?v=guoer-wb-v233',
-  './assets/icons/icon-512.png?v=guoer-wb-v233'
+  './manifest.webmanifest?v=guoer-wb-v234',
+  './assets/css/style.v213.css?v=guoer-wb-v234',
+  './assets/js/store.js?v=guoer-wb-v234',
+  './assets/js/ui.js?v=guoer-wb-v234',
+  './assets/js/seed.js?v=guoer-wb-v234',
+  './assets/js/market.v152.js?v=guoer-wb-v234',
+  './assets/js/news.v151.js?v=guoer-wb-v234',
+  './assets/js/snapshot.js?v=guoer-wb-v234',
+  './assets/js/ai.js?v=guoer-wb-v234',
+  './assets/js/views-market.v152.js?v=guoer-wb-v234',
+  './assets/js/views-market2.js?v=guoer-wb-v234',
+  './assets/js/views-analysis.v133.js?v=guoer-wb-v234',
+  './assets/js/views-m2560.v11.js?v=guoer-wb-v234',
+  './assets/js/views-pickscreen.v182.js?v=guoer-wb-v234',
+  './assets/js/views-summary.v155.js?v=guoer-wb-v234',
+  './assets/js/views-attribution.v6.js?v=guoer-wb-v234',
+  './assets/js/views-verify.v156.js?v=guoer-wb-v234',
+  './assets/js/crypto-gate.v130.js?v=guoer-wb-v234',
+  './assets/js/views-optimize.js?v=guoer-wb-v234',
+  './assets/js/app.v5.js?v=guoer-wb-v234',
+  './assets/icons/icon-192.png?v=guoer-wb-v234',
+  './assets/icons/icon-512.png?v=guoer-wb-v234'
 ];
 
 self.addEventListener('install', e => {
